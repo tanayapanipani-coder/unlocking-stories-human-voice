@@ -1,0 +1,7 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="343" height="24" viewBox="0 0 343 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Slider">
+<rect id="Track" x="0.511719" y="9" width="342" height="6" rx="3" fill="#EBEDF0"/>
+<rect id="Active track" x="0.511719" y="9" width="9" height="6" rx="3" fill="#323374"/>
+<circle id="Thumb" cx="17" cy="12" r="11" fill="white" stroke-width="2" stroke="#323374"/>
+</g>
+</svg>

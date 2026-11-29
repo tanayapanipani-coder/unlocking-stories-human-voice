@@ -1,0 +1,29 @@
+# Unlocking Stories! prototype
+Plain HTML/CSS/JS, no install. Built from the Figma "Prototype" page.
+
+    python3 -m http.server 5174 --bind 127.0.0.1
+
+Open http://localhost:5174
+
+- Text and stops: `data.js`. To use GPS, fill in `lat`/`lng` for all four stops; until then the walk is simulated.
+- Camera and GPS work on localhost. On a phone they need an HTTPS host.
+- Narration: `assets/audio/*.m4a` (one per story, one per word), made with the open-source Kokoro voice. To use another voice, replace the files with the same names and update `timings.js`, which drives the captions. The four Tongva word recordings are synthesized from phonetic spellings; have a Tongva speaker check or replace them.
+- Stop 2 AR (`ar.js`): looks for moving blue or green in the lower part of the camera picture, then floats `assets/tiat.glb` (the Meshy model cut to 40,000 triangles). It is a color check, so a blue floor can fool it; "Place it here" appears after 6 seconds.
+- Share post (`post.js`): 1080x1920 image. Websites can't open Instagram or Facebook story editors directly, so the buttons open the phone's share sheet (or save the image on a computer).
+- `Finish story`, `Simulate walk`, `Home` and `Restart the walk` are prototype controls that are not in the Figma file.
+
+## Test on a phone
+    python3 serve-phone.py
+
+Open the printed https link on a phone on the same Wi-Fi and accept the certificate warning (the certificate is made on this Mac). Stop with Ctrl+C.
+
+## Pronunciation used
+| Word | Sounds (IPA) | Source |
+|---|---|---|
+| Ooxor | ˈʔoːxoɾ | 7o:xor/ in the UT Austin hunter-gatherer database (earth/soil); stress assumed |
+| Ti'at | ˈtiʔˌɑt (Tee-aht) | given by the project author |
+| abalone (English, in the stories) | ˌɑbɑlˈOni (aah-bah-low-knee) | given by the project author |
+| Aapo | ˈʔaːpoʔ | 7a:po' / ˈʔa:poʔ in the same database (Harrington 412) |
+| Moomat | ˈmoːmat | from its spelling only; no source found |
+
+Voice scripts are in `tools/` (`n.py` records the stories and ti'at). They need Python with onnxruntime, numpy, misaki, num2words, spacy (en_core_web_sm), phonemizer-fork and espeakng-loader, plus the Kokoro model files. Have a Tongva speaker check every word.
