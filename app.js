@@ -1,7 +1,7 @@
-import { STOPS, ARRIVE_METERS, gpsReady, meters } from './data.js?v=12';
-import { TIMINGS } from './timings.js?v=12';
-import { canoeSvg, plankBg, tile, prow, ICONS } from './shapes.js?v=12';
-import { makePost, TAG } from './post.js?v=12';
+import { STOPS, ARRIVE_METERS, gpsReady, meters } from './data.js?v=14';
+import { TIMINGS } from './timings.js?v=14';
+import { canoeSvg, plankBg, tile, ICONS } from './shapes.js?v=14';
+import { makePost, TAG } from './post.js?v=14';
 const $ = (s, r = document) => r.querySelector(s), app = $('#app');
 let st = { found: 0, permission: null, camera: null };
 try { st = { ...st, ...JSON.parse(localStorage.getItem('unlocking-new') || '{}') }; } catch {}
@@ -9,8 +9,8 @@ const save = () => { try { localStorage.setItem('unlocking-new', JSON.stringify(
 let stream, watch, timer, raf, token = 0, boat, camOnce = false, post;
 // One narrator for everything: a recorded file per story and per word, played start to finish.
 const KEY = ['ooxor', 'tiat', 'aapo', 'moomat'], voice = new Audio(); voice.preload = 'auto';
-const clip = {}; [...KEY, ...KEY.map(k => 'word-' + k)].forEach(n => fetch(`assets/audio/${n}.m4a?v=12`).then(r => r.ok ? r.blob() : Promise.reject()).then(b => { clip[n] = URL.createObjectURL(b); }).catch(() => {}));
-const src = n => clip[n] || `assets/audio/${n}.m4a?v=12`;
+const clip = {}; [...KEY, ...KEY.map(k => 'word-' + k)].forEach(n => fetch(`assets/audio/${n}.m4a?v=14`).then(r => r.ok ? r.blob() : Promise.reject()).then(b => { clip[n] = URL.createObjectURL(b); }).catch(() => {}));
+const src = n => clip[n] || `assets/audio/${n}.m4a?v=14`;
 function speak(name, end) { voice.pause(); voice.muted = false; voice.src = src(name); voice.onended = () => end?.(); voice.ontimeupdate = null; return voice.play().catch(() => {}); }
 function hush() { voice.pause(); voice.onended = null; voice.ontimeupdate = null; document.querySelectorAll('.round.playing').forEach(b => b.classList.remove('playing')); }
 function cleanup() { token++; boat?.stop(); boat = null; stream?.getTracks().forEach(t => t.stop()); stream = null; if (watch != null) navigator.geolocation.clearWatch(watch); watch = null; clearInterval(timer); cancelAnimationFrame(raf); hush(); }
@@ -30,7 +30,7 @@ function home(scroll) {
    <p>Follow the shore, hear how the Tongva cared for land and sea, and build your own ti’at along the way.</p>
    <div class="pills"><span>4 stops</span><span>12 min walk</span><span>0.6 miles</span></div>
    <button class="btn" data-a="map">${done ? 'Hear the message' : n ? 'Continue your walk' : 'Start your walk'}</button><button class="btn line" data-a="to:how">See how it works</button></section>
-  <div class="tabs"><div class="bar">${prow}<div><b>${n} of 4 words</b><span>${shore}</span></div><button class="btn sm" data-a="map">${done ? 'Hear it' : n ? 'Continue' : 'Start'}</button></div>
+  <div class="tabs"><div class="bar">${canoeSvg(n, 'mark')}<div><b>${n} of 4 words</b><span>${shore}</span></div><button class="btn sm" data-a="map">${done ? 'Hear it' : n ? 'Continue' : 'Start'}</button></div>
    <nav><button data-a="to:how" class="on">Walk</button><button data-a="to:route">Route</button><button data-a="to:words">Words</button></nav></div>
   <section id="how"><h2>How it works</h2><p>Start at Marina Vista Park and follow the shore, hear how the Tongva cared for land and sea, and build your own ti’at along the way.</p>
    <h4>Steps you need to follow</h4><div class="cards steps" tabindex="0" role="group" aria-label="Steps, scroll sideways">${steps.map((s, i) => `<article><b class="num">${i + 1}</b><h3>${s[0]}</h3><p>${s[1]}</p></article>`).join('')}</div><div class="dots">${steps.map((_, i) => `<button data-a="step:${i}" aria-label="Step ${i + 1}" class="${i ? '' : 'on'}"></button>`).join('')}</div>
@@ -83,7 +83,7 @@ function map() {
 function walkLabel(i) { const b = $('.walk'); if (b) b.textContent = skip === i ? 'Open this stop' : 'Simulate walk'; }
 function walk() { const i = st.found, s = STOPS[i]; if (skip === i) return reached(i); if (watch != null) { navigator.geolocation.clearWatch(watch); watch = null; } const b = $('.walk'); b.disabled = true; b.textContent = 'Walking…'; const t0 = performance.now(), base = i ? .18 : 0;
   clearInterval(timer); timer = setInterval(() => { const f = Math.min(1, (performance.now() - t0) / 3500); place(i, base + (1 - base) * f, s.leg * (1 - f)); if (f >= 1) { clearInterval(timer); reached(i); } }, 40); }
-function reached(i) { cleanup(); skip = null; const s = STOPS[i]; $('.dim')?.remove(); overlay(`<div class="sheet tule"><div class="box">${canoeSvg(i)}</div><h2>You’ve reached spot ${i + 1}</h2><small>The word is</small><h1>${s.word}</h1><p>${bar(s)}</p>${s.desc ? `<p>${s.desc}</p>` : ''}<button class="btn blue" data-a="ar:${i}">Open camera</button></div>`, 'bottom'); }
+function reached(i) { cleanup(); skip = null; const s = STOPS[i]; $('.dim')?.remove(); overlay(`<div class="sheet tule"><div class="box">${canoeSvg(i, '', i)}</div><h2>You’ve reached spot ${i + 1}</h2><small>The word is</small><h1>${s.word}</h1><p>${bar(s)}</p>${s.desc ? `<p>${s.desc}</p>` : ''}<button class="btn blue" data-a="ar:${i}">Open camera</button></div>`, 'bottom'); }
 
 /* Camera access, same card as the location one */
 function askCamera(i) { const blocked = st.camera === 'denied'; overlay(`<div class="perm" role="dialog" aria-modal="true">${img('camera-ask.svg')}<h3>Allow “Unlocking Stories!”<br>to access your camera?</h3><p>${blocked ? 'Your browser is blocking the camera. Open this site’s settings in your browser, allow the camera, then try again.' : '“Unlocking Stories!” uses your camera to place each story in the world around you. Nothing is recorded, and photos stay on your phone until you share them.'}</p><button class="btn" data-a="cam:always,${i}">${blocked ? 'Try Again' : 'Allow While Using Website'}</button>${blocked ? '' : `<button class="btn line" data-a="cam:once,${i}">Allow Once</button>`}<button class="link" data-a="cam:no,${i}">Don’t Allow</button></div>`); }
@@ -119,7 +119,7 @@ function jump(n) { if (!P) return; P.at = Math.max(0, Math.min(P.words.length, n
 function play(on) { P.on = on; const b = $('[data-a=play]'); b.classList.toggle('playing', on); b.setAttribute('aria-label', on ? 'Pause' : 'Play'); if (!on) return voice.pause(); if (voice.ended) voice.currentTime = 0; voice.play().catch(() => play(false)); }
 function finish() { if (!P) return; const i = P.i, mine = token; P.at = P.words.length; paint(); play(false); if (boat?.placed) { boat.finish(); setTimeout(() => mine === token && done(i), 2500); } else done(i); }
 function done(i) { cleanup(); P = null; if (st.found <= i) { st.found = i + 1; save(); } const s = STOPS[i], last = i === 3; app.innerHTML = mapHtml(i + 1); place(Math.min(i, 3), 1, 0); $('.you').scrollIntoView({ block: 'center' });
-  overlay(`<div class="sheet done"><small>${label2(i)}</small><h1>${s.word}</h1><div class="art m${i}">${i === 1 ? canoeSvg(4) : ''}</div><div class="hear"><div><b>Hear it spoken</b><span>${s.say}</span></div>${round('volume.svg', 'Hear the word', 'word:' + i)}</div><dl><dt>Meaning</dt><dd>${s.mean}</dd><dt>Your canoe</dt><dd>${i + 1} of 4 words</dd><dt>${last ? 'Journey' : 'Next'}</dt><dd>${last ? 'Your journey is complete!' : 'Head to the next spot, 0.1 miles away'}</dd></dl><button class="btn blue" data-a="${last ? 'final' : 'map'}">${last ? 'See the final message' : 'Find plank ' + (i + 2) + ' next'}</button><button class="btn line" data-a="ar:${i}">Replay</button></div>`, 'bottom'); if (i !== 1) fetch(s.art).then(r => r.text()).then(t => { const a = $('.art.m' + i); if (a) a.innerHTML = t; }).catch(() => {}); }
+  overlay(`<div class="sheet done"><small>${label2(i)}</small><h1>${s.word}</h1><div class="art m${i}">${i === 1 ? canoeSvg(2, '', 1) : ''}</div><div class="hear"><div><b>Hear it spoken</b><span>${s.say}</span></div>${round('volume.svg', 'Hear the word', 'word:' + i)}</div><dl><dt>Meaning</dt><dd>${s.mean}</dd><dt>Your canoe</dt><dd>${i + 1} of 4 words</dd><dt>${last ? 'Journey' : 'Next'}</dt><dd>${last ? 'Your journey is complete!' : 'Head to the next spot, 0.1 miles away'}</dd></dl><button class="btn blue" data-a="${last ? 'final' : 'map'}">${last ? 'See the final message' : 'Find plank ' + (i + 2) + ' next'}</button><button class="btn line" data-a="ar:${i}">Replay</button></div>`, 'bottom'); if (i !== 1) fetch(s.art).then(r => r.text()).then(t => { const a = $('.art.m' + i); if (a) a.innerHTML = t; }).catch(() => {}); }
 /* Share drawer */
 const ICON = { whatsapp: '<path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3Z"/><path d="M9 8.2c-.9.6-.8 2 .4 3.7s2.9 2.9 4.3 3c1 .1 1.8-.7 1.8-1.5l-2-1-1 1c-1.2-.5-2-1.3-2.5-2.5l1-1-.9-1.9Z"/>', instagram: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".6"/>', facebook: '<circle cx="12" cy="12" r="9"/><path d="M15 8h-1.5c-1 0-1.5.6-1.5 1.5V21M9.5 13H15"/>' };
 const APPS = [['whatsapp', 'WhatsApp'], ['instagram', 'Instagram Story'], ['facebook', 'Facebook Story']];
