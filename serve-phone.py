@@ -3,7 +3,7 @@ import errno, functools, http.server, os, pathlib, ssl, subprocess, sys
 ROOT = pathlib.Path(__file__).resolve().parent
 CERT = ROOT / '.cert'
 PORT = 5444
-OK = {'index.html', 'app.js', 'ar.js', 'data.js', 'post.js', 'timings.js', 'styles.css', 'assets', 'vendor'}
+OK = {'index.html', 'app.js', 'ar.js', 'data.js', 'shapes.js', 'post.js', 'timings.js', 'styles.css', 'assets', 'vendor'}
 
 def wifi_ip():
     for dev in ('en0', 'en1'):

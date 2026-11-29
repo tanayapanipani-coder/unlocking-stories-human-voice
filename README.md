@@ -1,4 +1,5 @@
-# Unlocking Stories! prototype
+# Unlocking Stories! (new creative direction)
+Independent branch `new-creative-direction`, styled from the Figma page "A New creative direction". Design tokens are at the top of `styles.css`, shapes in `shapes.js`.
 Plain HTML/CSS/JS, no install. Built from the Figma "Prototype" page.
 
     python3 -m http.server 5174 --bind 127.0.0.1
