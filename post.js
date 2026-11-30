@@ -1,6 +1,6 @@
 // 1080x1920 Instagram Story. Key content stays inside the 250 px top and bottom safe areas.
-import { STOPS } from './data.js?v=25';
-import { plankBg, canoeSvg } from './shapes.js?v=25';
+import { STOPS } from './data.js?v=26';
+import { plankBg, canoeSvg } from './shapes.js?v=26';
 export const TAG = '#IBuiltATiat';
 const C = { ocean: '#1b4f9c', kelp: '#4c7f45', tule: '#d9a441', paper: '#e6e3d8', ink: '#16294a' };
 const load = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
