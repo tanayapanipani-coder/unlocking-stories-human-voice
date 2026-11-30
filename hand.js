@@ -1,16 +1,16 @@
 // Stop 1: finds a hand in the camera picture (MediaPipe, on the device). One acorn lands on the palm, then more fall from the top to be caught.
 import * as THREE from 'three';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
-const BASE = new URL('./vendor/mediapipe/', import.meta.url).href, HOLD = 450, LOST = 700, SIZE = .44;
+const BASE = new URL('./vendor/mediapipe/', import.meta.url).href, HOLD = 250, LOST = 700, SIZE = .44;
 // Where caught acorns rest, in palm widths: one in the middle, a ring around it, then a small heap.
 const SLOTS = [[0, 0, 0], ...[0, 1, 2, 3, 4].map(i => [Math.cos(i * 1.257 + .5) * .39, Math.sin(i * 1.257 + .5) * .36, 0]), ...[0, 1, 2].map(i => [Math.cos(i * 2.094 + 1.1) * .2, Math.sin(i * 2.094 + 1.1) * .19, .3]), [0, 0, .56]];
 let tracker;
 // Loaded once and kept. Called early from the "You've reached" popup so the camera screen is ready sooner.
 export function preload() {
   return tracker ??= (async () => { const { HandLandmarker } = await import('./vendor/mediapipe/vision_bundle.mjs');
-    return HandLandmarker.createFromOptions({ wasmLoaderPath: BASE + 'wasm/vision_wasm_internal.js', wasmBinaryPath: BASE + 'wasm/vision_wasm_internal.wasm' }, { baseOptions: { modelAssetPath: BASE + 'hand_landmarker.task', delegate: 'CPU' }, runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: .5, minTrackingConfidence: .5 }); })().catch(e => { tracker = null; throw e; });
+    return HandLandmarker.createFromOptions({ wasmLoaderPath: BASE + 'wasm/vision_wasm_internal.js', wasmBinaryPath: BASE + 'wasm/vision_wasm_internal.wasm' }, { baseOptions: { modelAssetPath: BASE + 'hand_landmarker.task', delegate: 'CPU' }, runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: .4, minHandPresenceConfidence: .4, minTrackingConfidence: .4 }); })().catch(e => { tracker = null; throw e; });
 }
-export async function startHand(canvas, video, { onReady, onPlaced, onSeen, onDrop, onCatch, onMiss, level, floor, every = 5, life = 10 }) {
+export async function startHand(canvas, video, { onReady, onPlaced, onSeen, onDrop, onCatch, onMiss, onLow, level, floor, every = 5, life = 10 }) {
   let [hands, gltf] = await Promise.all([preload(), new GLTFLoader().loadAsync('assets/acorn.glb')]);
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true }); renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(0, 1, 1, 0, -4000, 4000); let W = 1, H = 1;
@@ -24,7 +24,7 @@ export async function startHand(canvas, video, { onReady, onPlaced, onSeen, onDr
   const held = [], falling = [];
   const settle = it => { const i = held.length, [x, y, z] = SLOTS[i]; Object.assign(it, { slot: new THREE.Vector3(x, y, .18 + z), t: 0 }); if (!z) { it.sh = new THREE.Mesh(new THREE.PlaneGeometry(.5, .45), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false })); it.sh.position.set(x, y, .01); it.sh.renderOrder = -1; rig.add(it.sh); } rig.add(it.a); held.push(it); };
   const forget = it => { scene.remove(it.a); it.mats.forEach(m => m.dispose()); };
-  let move, moveOn, dead = false, raf, placed = false, since = 0, born = 0, lastSeen = -1e9, lastRun = 0, last = performance.now(), prev = last, vis = 0, seenState = null, stamp = -1, manual = false, size0 = 100, wob = 0;
+  let under = false, move, moveOn, dead = false, raf, placed = false, since = 0, born = 0, lastSeen = -1e9, lastRun = 0, last = performance.now(), prev = last, vis = 0, seenState = null, stamp = -1, manual = false, size0 = 100, wob = 0;
   const pos = new THREE.Vector3(), tp = new THREE.Vector3(), q = new THREE.Quaternion(), tq = new THREE.Quaternion(), m4 = new THREE.Matrix4(), u = new THREE.Vector3(), v = new THREE.Vector3(), n = new THREE.Vector3(); let tsize = 100;
   let wait = 0, lastX = .5;
   const put = now => { placed = true; born = now; pos.copy(tp); q.copy(tq); size0 = tsize; const it = make(.5); it.a.position.set(0, 0, 1.8); it.a.scale.setScalar(SIZE); settle(it); it.first = true; onPlaced?.(); };
@@ -37,6 +37,7 @@ export async function startHand(canvas, video, { onReady, onPlaced, onSeen, onDr
     // Only a palm the person can see counts: on screen and above the story panel. With two, keep the nearest to the last one.
     // The middle of the palm sits between the knuckles and the wrist.
     const mid = [5, 9, 13, 17], at = (l, f) => mid.reduce((t, j) => t + f(l[j]), 0) / 4 * .64 + f(l[0]) * .36, low = H - (floor?.() ?? H); let best = -1, score = Infinity; (r.landmarks || []).forEach((l, i) => { const x = at(l, X), y = at(l, Y); if (x < W * .06 || x > W * .94 || y > H || y < low) return; const d = placed ? Math.hypot(x - tp.x, y - tp.y) : Math.hypot(x - W / 2, y - (H + low) / 2); if (d < score) { score = d; best = i; } });
+    const hid = best < 0 && (r.landmarks || []).some(l => at(l, Y) < low); if (!placed && hid !== under) { under = hid; onLow?.(hid); }
     const p = r.landmarks?.[best], w = r.worldLandmarks?.[best]; if (!p || !w) { since = Math.max(0, since - gap); if (!placed) level?.(since / HOLD); return; }
     lastSeen = now; tp.set(at(p, X), at(p, Y), 0); const d = (a, b) => Math.hypot(X(p[a]) - X(p[b]), Y(p[a]) - Y(p[b])); tsize = Math.max(d(5, 17), d(0, 9) * .78);
     u.set(w[17].x - w[5].x, -(w[17].y - w[5].y), -(w[17].z - w[5].z)); v.set(w[9].x - w[0].x, -(w[9].y - w[0].y), -(w[9].z - w[0].z)).normalize(); n.crossVectors(u, v).normalize(); if (n.z < 0) n.negate(); u.crossVectors(v, n).normalize(); m4.makeBasis(u, v, n); tq.setFromRotationMatrix(m4);
@@ -50,9 +51,9 @@ export async function startHand(canvas, video, { onReady, onPlaced, onSeen, onDr
       for (const it of held) { it.t += dt; if (it.first) { const h = bounce(Math.min(1, it.t / .8)); it.a.position.set(0, 0, it.slot.z + h * 1.6); it.a.rotation.z = it.turn; } else { const f = 1 - Math.exp(-dt * 9); it.a.position.lerp(it.slot, f); it.a.scale.lerp(new THREE.Vector3(SIZE, SIZE, SIZE), f); it.a.rotation.x *= 1 - f; it.a.rotation.y *= 1 - f; const hop = Math.max(0, .12 * Math.sin(Math.min(1, it.t / .35) * Math.PI)); it.tip.position.z = hop; } it.tip.rotation.set(-.18, wob * 1.2, wob * .5); if (it.sh) it.sh.material.opacity = Math.min(1, it.t / .5); }
       // A new acorn every few seconds while the hand is there and has room for it.
       if (here && held.length + falling.length < SLOTS.length) { wait += real; if (wait >= every) { wait -= every; drop(); } }
-      for (let i = falling.length - 1; i >= 0; i--) { const it = falling[i]; it.age += real; const v = room() * .84 / life * 1.1, late = Math.max(0, it.age - life); it.y -= v * (1 + late * 1.5) * real; it.a.position.set(it.x0 + Math.sin(it.age * 1.1 + it.sway) * 16, it.y, 900); it.a.rotation.set(Math.sin(it.age * .9) * .35, Math.sin(it.age * .7) * .3, it.turn + it.age * it.spin);
-        if (late > 0) { const o = Math.max(0, 1 - late / 1.4); it.mats.forEach(m => { m.transparent = true; m.opacity = o; }); if (!it.missed) { it.missed = true; onMiss?.(); } if (o <= 0) { forget(it); falling.splice(i, 1); } continue; }
-        const dx = it.a.position.x - pos.x, dy = it.a.position.y - pos.y; if (here && vis > .6 && Math.hypot(dx, dy) < size0 * .62 + fallSize() * .2 && held.length < SLOTS.length) { falling.splice(i, 1); const s = it.a.scale.x / rig.scale.x; scene.remove(it.a); rig.worldToLocal(it.a.position); it.a.position.z = .6; it.a.scale.setScalar(s); it.turn = it.a.rotation.z; settle(it); if (navigator.userActivation?.hasBeenActive) try { navigator.vibrate?.(25); } catch {} onCatch?.(held.length); } } }
+      for (let i = falling.length - 1; i >= 0; i--) { const it = falling[i]; it.age += real; const v = room() * .84 / life * 1.43; if (it.fade == null && (it.age >= life || H - it.y >= room() * .8)) it.fade = it.age; const late = it.fade == null ? 0 : it.age - it.fade; it.y -= v * (1 + late * 1.5) * real; it.a.position.set(it.x0 + Math.sin(it.age * 1.1 + it.sway) * 16, it.y, 900); it.a.rotation.set(Math.sin(it.age * .9) * .35, Math.sin(it.age * .7) * .3, it.turn + it.age * it.spin);
+        if (late > 0) { const o = Math.max(0, 1 - late / .9); it.mats.forEach(m => { m.transparent = true; m.opacity = o; }); if (!it.missed) { it.missed = true; onMiss?.(); } if (o <= 0) { forget(it); falling.splice(i, 1); } if (o < .5) continue; }
+        const dx = it.a.position.x - pos.x, dy = it.a.position.y - pos.y; if (here && vis > .6 && Math.hypot(dx, dy) < size0 * .62 + fallSize() * .2 && held.length < SLOTS.length) { falling.splice(i, 1); it.mats.forEach(m => { m.opacity = 1; }); const s = it.a.scale.x / rig.scale.x; scene.remove(it.a); rig.worldToLocal(it.a.position); it.a.position.z = .6; it.a.scale.setScalar(s); it.turn = it.a.rotation.z; settle(it); if (navigator.userActivation?.hasBeenActive) try { navigator.vibrate?.(25); } catch {} onCatch?.(held.length); } } }
     renderer.render(scene, cam); }
   raf = requestAnimationFrame(frame); onReady?.();
   return { placed: false, finish() {}, put() { if (placed) return; manual = true; tp.set(W / 2, H - (floor?.() ?? H * .7) * .62, 0); tq.setFromEuler(new THREE.Euler(-.35, 0, 0)); tsize = W * .3; put(performance.now());
