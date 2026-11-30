@@ -1,7 +1,7 @@
-import { STOPS, GIFT, ARRIVE_METERS, gpsReady, meters } from './data.js?v=38';
-import { TIMINGS } from './timings.js?v=38';
-import { canoeSvg, plankBg, tile, ICONS } from './shapes.js?v=38';
-import { makePost, TAG } from './post.js?v=38';
+import { STOPS, GIFT, ARRIVE_METERS, gpsReady, meters } from './data.js?v=39';
+import { TIMINGS } from './timings.js?v=39';
+import { canoeSvg, plankBg, tile, ICONS } from './shapes.js?v=39';
+import { makePost, TAG } from './post.js?v=39';
 const $ = (s, r = document) => r.querySelector(s), app = $('#app');
 let st = { found: 0, permission: null };
 try { st = { ...st, ...JSON.parse(localStorage.getItem('unlocking-new') || '{}') }; } catch {}
@@ -9,8 +9,8 @@ const save = () => { try { localStorage.setItem('unlocking-new', JSON.stringify(
 let stream, watch, timer, raf, token = 0, boat, post;
 // One narrator for everything: a recorded file per story and per word, played start to finish.
 const KEY = ['ooxor', 'tiat', 'aapo', 'moomat'], voice = new Audio(); voice.preload = 'auto';
-const clip = {}; [...KEY, ...KEY.map(k => 'word-' + k)].forEach(n => fetch(`assets/audio/${n}.m4a?v=38`).then(r => r.ok ? r.blob() : Promise.reject()).then(b => { clip[n] = URL.createObjectURL(b); }).catch(() => {}));
-const src = n => clip[n] || `assets/audio/${n}.m4a?v=38`;
+const clip = {}; [...KEY, ...KEY.map(k => 'word-' + k)].forEach(n => fetch(`assets/audio/${n}.m4a?v=39`).then(r => r.ok ? r.blob() : Promise.reject()).then(b => { clip[n] = URL.createObjectURL(b); }).catch(() => {}));
+const src = n => clip[n] || `assets/audio/${n}.m4a?v=39`;
 function speak(name, end) { voice.pause(); voice.muted = false; voice.src = src(name); voice.onended = () => end?.(); voice.ontimeupdate = null; return voice.play().catch(() => {}); }
 function hush() { voice.pause(); voice.onended = null; voice.ontimeupdate = null; document.querySelectorAll('.round.playing').forEach(b => b.classList.remove('playing')); }
 function cleanup() { token++; boat?.stop(); boat = null; stream?.getTracks().forEach(t => t.stop()); stream = null; if (watch != null) navigator.geolocation.clearWatch(watch); watch = null; clearInterval(timer); cancelAnimationFrame(raf); hush(); }
@@ -26,7 +26,7 @@ function home(scroll) {
   const steps = [['Scan the code','One QR code at the entrance of Marina Vista Park opens the walk on your phone'],['Start walking','Allow location when your phone asks, then follow the path along the water.'],['A word pops up','At each of the 4 stops, a Tongva word pops up.'],['Play the story','Tap AR & Tap “Play the story”.'],['Complete the Ti’at','Collect all the 4 words, complete your canoe and unlock the story']];
   const n = Math.min(st.found, 4), left = 4 - n, shore = left ? `${left} plank${left > 1 ? 's' : ''} still on the shore` : 'Your canoe is full';
   app.innerHTML = `<div class="screen scroll" id="home">
-  <section class="hero"><h1>Unlocking Stories!</h1>${img('logo-paddlers.svg?v=38','Three paddlers in a ti’at on the water','logo')}
+  <section class="hero"><h1>Unlocking Stories!</h1>${img('logo-paddlers.svg?v=39','Three paddlers in a ti’at on the water','logo')}
    <p>Follow the shore, hear how the Tongva cared for land and sea, and build your own ti’at along the way.</p>
    <div class="pills"><span>4 stops</span><span>12 min walk</span><span>0.6 miles</span></div>
    <button class="btn" data-a="map">${done ? 'Hear the message' : n ? 'Continue your walk' : 'Start your walk'}</button><button class="btn line" data-a="to:how">See how it works</button></section>
@@ -71,7 +71,7 @@ function mapHtml(i) { return `<div class="screen mapscreen">${backBtn}<div class
 let here = 0, skip = null;
 function place(i, frac, dist) { const a = i ? Y[i - 1] : 69, f = Math.min(1, Math.max(0, frac)), y = a + (Y[i] - a) * f; const you = $('.you'); if (!you) return; you.style.top = y + 'px'; $('#dist').textContent = `${Math.round(dist)} m away from spot ${i + 1}.`; }
 function map() {
-  cleanup(); if (st.found === 0) import('./hand.js?v=38').then(m => m.preload()).catch(() => {}); const i = Math.min(st.found, 3); if (st.found >= 4) return final();
+  cleanup(); if (st.found === 0) import('./hand.js?v=39').then(m => m.preload()).catch(() => {}); const i = Math.min(st.found, 3); if (st.found >= 4) return final();
   app.innerHTML = mapHtml(i); const s = STOPS[i]; here = 0; place(i, i ? .18 : 0, s.leg);
   $('.you').scrollIntoView({ block: 'center' }); if (skip === i) { place(i, 1, 0); walkLabel(i); }
   if (gpsReady && st.permission !== 'no' && navigator.geolocation) {
@@ -83,7 +83,7 @@ function map() {
 function walkLabel(i) { const b = $('.walk'); if (b) b.textContent = skip === i ? 'Open this stop' : 'Simulate walk'; }
 function walk() { const i = st.found, s = STOPS[i]; if (skip === i) return reached(i); if (watch != null) { navigator.geolocation.clearWatch(watch); watch = null; } const b = $('.walk'); b.disabled = true; b.textContent = 'Walking…'; const t0 = performance.now(), base = i ? .18 : 0;
   clearInterval(timer); timer = setInterval(() => { const f = Math.min(1, (performance.now() - t0) / 3500); place(i, base + (1 - base) * f, s.leg * (1 - f)); if (f >= 1) { clearInterval(timer); reached(i); } }, 40); }
-function reached(i) { cleanup(); if (i === 2) import('./reef.js?v=38').then(m => m.preload()).catch(() => {}); if (i === 0) import('./hand.js?v=38').then(m => m.preload()).catch(() => {}); skip = null; const s = STOPS[i]; $('.dim')?.remove(); overlay(`<div class="sheet tule"><div class="box">${canoeSvg(i, '', i)}</div><h2>You’ve reached spot ${i + 1}</h2><small>The word is</small><h1>${s.word}</h1><p>${bar(s)}</p>${s.desc ? `<p>${s.desc}</p>` : ''}<button class="btn blue" data-a="ar:${i}">Open camera</button></div>`, 'bottom'); }
+function reached(i) { cleanup(); if (i === 2) import('./reef.js?v=39').then(m => m.preload()).catch(() => {}); if (i === 0) import('./hand.js?v=39').then(m => m.preload()).catch(() => {}); skip = null; const s = STOPS[i]; $('.dim')?.remove(); overlay(`<div class="sheet tule"><div class="box">${canoeSvg(i, '', i)}</div><h2>You’ve reached spot ${i + 1}</h2><small>The word is</small><h1>${s.word}</h1><p>${bar(s)}</p>${s.desc ? `<p>${s.desc}</p>` : ''}<button class="btn blue" data-a="ar:${i}">Open camera</button></div>`, 'bottom'); }
 
 /* Camera: the tap on Open camera asks the phone directly. This card only appears when the browser is refusing. */
 function askCamera(i) { overlay(`<div class="perm" role="dialog" aria-modal="true">${img('camera-ask.svg')}<h3>Your camera is blocked</h3><p>Allow the camera for this page in your browser’s site settings, then try again. If you opened this inside another app, open the link in Safari or Chrome instead.</p><button class="btn" data-a="ar:${i}">Try again</button><button class="btn line" data-a="copylink">Copy the link</button><button class="link" data-a="nocard">Continue without the camera</button></div>`); }
@@ -116,14 +116,14 @@ const STORY_AFTER = 1000;
 function autoplay() { const me = P, mine = token; if (!me || me.auto) return; me.auto = true; setTimeout(() => { if (mine === token && P === me && !me.touched && !me.on) play(true); }, STORY_AFTER); }
 async function float(mine, v) {
   const hint = $('.hint'); hint.hidden = false;
-  try { const m = await import('./ar.js?v=38'); if (mine !== token) return; const b = await m.startBoat($('canvas.boat'), v, { onPlaced: () => { if (mine !== token) return; hint.hidden = true; $('.snap').hidden = false; }, level: k => { const u = $('.hint u'); if (u) u.style.width = k * 100 + '%'; } });
+  try { const m = await import('./ar.js?v=39'); if (mine !== token) return; const b = await m.startBoat($('canvas.boat'), v, { onPlaced: () => { if (mine !== token) return; hint.hidden = true; $('.snap').hidden = false; }, level: k => { const u = $('.hint u'); if (u) u.style.width = k * 100 + '%'; } });
     if (mine !== token) return b.stop(); boat = b; b.snapshot = () => m.snapshot(v, $('canvas.boat')); setTimeout(() => { const l = $('.hint .link'); if (mine === token && l) l.hidden = false; }, 6000);
   } catch { if (mine === token) hint.innerHTML = '<b>The ti’at couldn’t load</b><p>The story still plays.</p>'; }
 }
 // Stop 1: one acorn on the palm, then one falls every 5 seconds to be caught. The word appears 5 seconds in and stays until the story ends.
 async function acorns(mine, v) {
   const hint = $('.hint'), title = hint.querySelector('b'), text = hint.querySelector('p'); hint.hidden = false; text.textContent = 'Getting the camera ready…'; let shown = false;
-  try { const m = await import('./hand.js?v=38'); if (mine !== token) return;
+  try { const m = await import('./hand.js?v=39'); if (mine !== token) return;
     const h = await m.startHand($('canvas.boat'), v, { onReady: () => { text.textContent = 'Open your palm and hold it still.'; }, every: GIFT.every, hang: GIFT.hang, gravity: GIFT.gravity, speed: GIFT.speed, onDrop: () => tip(true), onCatch: () => tip(false), floor: () => $('.player')?.offsetTop, level: k => { const u = $('.hint u'); if (u) u.style.width = k * 100 + '%'; },
       onPlaced: () => { if (mine !== token) return; hint.hidden = true; setTimeout(() => { if (mine !== token) return; shown = true; hint.hidden = true; gift(); }, GIFT.after * 1000); },
       onLow: low => { if (mine === token && boat && !boat.state?.placed) text.textContent = low ? 'A little higher, above the story.' : 'Open your palm and hold it still.'; }, onSeen: here => { if (mine !== token || shown) return; hint.hidden = here; title.textContent = 'Bring your hand back'; text.textContent = 'The acorns are waiting for your palm.'; } });
@@ -133,7 +133,7 @@ async function acorns(mine, v) {
 // Shown with the first falling acorn, gone after the first catch.
 let tipped = false; function tip(on) { const t = $('.tip'); if (!t) return; if (on && tipped) return; tipped = true; t.hidden = !on; if (on) t.textContent = boat?.state?.manual ? 'Drag to catch the acorns' : 'Move your hand to catch the acorns'; }
 // Stop 3: the underwater corner. It needs no tracking, so it also runs when the camera is off.
-async function reefScene(mine) { try { const m = await import('./reef.js?v=38'); if (mine !== token) return; const r = await m.startReef($('canvas.boat'), { floor: () => $('.player')?.offsetTop, shift: 45 }); if (mine !== token) return r.stop(); boat = r; } catch { const n = $('.note'); if (mine === token && n) { n.hidden = false; n.textContent = 'The underwater scene couldn’t load. The story still plays.'; } } }
+async function reefScene(mine) { try { const m = await import('./reef.js?v=39'); if (mine !== token) return; const r = await m.startReef($('canvas.boat'), { floor: () => $('.player')?.offsetTop, shift: 45 }); if (mine !== token) return r.stop(); boat = r; } catch { const n = $('.note'); if (mine === token && n) { n.hidden = false; n.textContent = 'The underwater scene couldn’t load. The story still plays.'; } } }
 function gift() { const g = $('.gift'); if (!g) return; g.innerHTML = `${plankBg(true)}<small>The word for acorn</small><strong></strong><span></span>`; g.querySelector('strong').textContent = GIFT.word; g.querySelector('span').textContent = GIFT.mean; g.hidden = false; }
 function snap() { if (!boat) return; st.photo = { src: boat.snapshot(), kind: 'ar' }; save(); const f = document.createElement('div'); f.className = 'flash'; app.append(f); setTimeout(() => f.remove(), 500); const n = $('.note'); n.hidden = false; n.textContent = 'Saved for your story post'; setTimeout(() => { n.hidden = true; }, 1600); }
 // Captions keep letters, numbers, full stops and quotes (’ is part of words like ti’at). One entry per spoken word, so timing stays in step.
