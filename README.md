@@ -31,3 +31,6 @@ Voice scripts are in `tools/` (`n.py` records the stories and ti'at). They need 
 
 ## Stop 1 AR
 `hand.js` finds a hand with Google MediaPipe Hand Landmarker (Apache 2.0, in `vendor/mediapipe`, runs on the device) and lands one `assets/acorn.glb` on the palm. A new acorn then falls from the top every `GIFT.every` seconds (up to 10 in the hand); one not caught within `GIFT.life` seconds, or before it nears the story panel, fades out while falling. The word and its delay are `GIFT` in `data.js`. "kwaar" was supplied by the project author; have a Tongva speaker confirm it.
+
+## Stop 3 AR
+`reef.js` draws a rock, kelp and anemone (`assets/reef.glb`, the Meshy model cut to 46,000 triangles) in the corner of the camera view, with four clownfish (`assets/fish.glb`). Which points may sway is baked into the model as `_KELP` and `_ANEM`, found by texture color (`tools/reef.py`). The water is a separate layer that goes from sea green to blue over the story.
