@@ -1,5 +1,7 @@
 // GPS: fill in lat/lng for all four stops to enable live location, e.g. lat: 33.0, lng: -118.0
 // Until every stop has coordinates the app uses the simulated walk.
+// Stop 1: the word that appears a few seconds after the acorns land on the palm.
+export const GIFT = { word: 'kwaar', mean: 'acorn', after: 5 };
 export const ARRIVE_METERS = 25;
 export const STOPS = [
  { word:'Ooxor', home:'Ooxor · OH-khor', mean:'Land', say:'OH-khor', ahead:0, leg:250, lat:null, lng:null, art:'assets/art-ooxor.svg',

@@ -28,3 +28,6 @@ Open the printed https link on a phone on the same Wi-Fi and accept the certific
 | Moomat | ˈmoːmat | from its spelling only; no source found |
 
 Voice scripts are in `tools/` (`n.py` records the stories and ti'at). They need Python with onnxruntime, numpy, misaki, num2words, spacy (en_core_web_sm), phonemizer-fork and espeakng-loader, plus the Kokoro model files. Have a Tongva speaker check every word.
+
+## Stop 1 AR
+`hand.js` finds a hand with Google MediaPipe Hand Landmarker (Apache 2.0, in `vendor/mediapipe`, runs on the device) and rests `assets/acorn.glb` on the palm. The word and its delay are `GIFT` in `data.js`. "kwaar" was supplied by the project author; have a Tongva speaker confirm it.
