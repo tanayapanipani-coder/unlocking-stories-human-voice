@@ -1,7 +1,7 @@
 // Ti'at on the water (stop 2): camera-frame water check, then a three.js boat held in place with the phone's motion sensors.
 import * as THREE from 'three';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
-const LEN = 3.3, EYE = 1.6, DRAFT = .19, WATER = .42, HOLD = 900;
+const LEN = 3.63, EYE = 1.6, DRAFT = .209, WATER = .42, HOLD = 900;
 
 // Share of the lower frame that looks like water: blue, green or grey, not warm, not black or blown out, moving a little.
 export function waterScore(px, prev, w, h) {
