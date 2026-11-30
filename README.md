@@ -34,3 +34,6 @@ Voice scripts are in `tools/` (`n.py` records the stories and ti'at). They need 
 
 ## Stop 3 AR
 `reef.js` draws a rock, kelp and anemone (`assets/reef.glb`, the Meshy model cut to 46,000 triangles) in the corner of the camera view, with four clownfish (`assets/fish.glb`). Which points may sway is baked into the model as `_KELP` and `_ANEM`, found by texture color (`tools/reef.py`). The water is a separate layer that goes from sea green to blue over the story.
+
+## Stop 4 AR (standalone for now): "Moomat: Water Connects"
+Open `moomat.html`. It is not linked from `app.js` yet. `moomat.js` draws the scene (`startMoomat`), `moomat-screen.js` is the camera, narration and story panel, `moomat.css` the look. All nine scenes are a function of the story's current time, and start on cue words found in `timings.js`. The models in `assets/` (`tule`, `marsh`, `heron`, `pelican`, `cockles`) were cut from the Meshy files with `tools/models.py`. Still missing: `soapstone.glb`, `mussel.glb`, `abalone.glb`; shapes made in code stand in until each is added to `assets/` and set to `true` in `MODELS`. The places of the communities are artistic, not a map. Names, goods and the use of the ti'at need a Tongva reviewer. The screen fires `moomat:continue` when Continue is tapped.
