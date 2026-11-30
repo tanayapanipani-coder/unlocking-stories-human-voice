@@ -9,7 +9,7 @@ export function preload() {
     return HandLandmarker.createFromOptions({ wasmLoaderPath: BASE + 'wasm/vision_wasm_internal.js', wasmBinaryPath: BASE + 'wasm/vision_wasm_internal.wasm' }, { baseOptions: { modelAssetPath: BASE + 'hand_landmarker.task', delegate: 'CPU' }, runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: .5, minTrackingConfidence: .5 }); })().catch(e => { tracker = null; throw e; });
 }
 export async function startHand(canvas, video, { onReady, onPlaced, onSeen, level, floor }) {
-  const [hands, gltf] = await Promise.all([preload(), new GLTFLoader().loadAsync('assets/acorn.glb')]);
+  let [hands, gltf] = await Promise.all([preload(), new GLTFLoader().loadAsync('assets/acorn.glb')]);
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true }); renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(0, 1, 1, 0, -4000, 4000); let W = 1, H = 1;
   const size = () => { W = canvas.clientWidth || 1; H = canvas.clientHeight || 1; renderer.setSize(W, H, false); cam.right = W; cam.top = H; cam.updateProjectionMatrix(); }; size(); addEventListener('resize', size);
@@ -27,8 +27,8 @@ export async function startHand(canvas, video, { onReady, onPlaced, onSeen, leve
   const pos = new THREE.Vector3(), tp = new THREE.Vector3(), q = new THREE.Quaternion(), tq = new THREE.Quaternion(), m4 = new THREE.Matrix4(), u = new THREE.Vector3(), v = new THREE.Vector3(), n = new THREE.Vector3(); let tsize = 100;
   const put = now => { placed = true; born = now; pos.copy(tp); q.copy(tq); size0 = tsize; onPlaced?.(); };
   function read(now) {
-    if (manual || now - lastRun < 40 || video.readyState < 2 || video.currentTime === stamp) return; const gap = Math.min(300, now - lastRun); lastRun = now; stamp = video.currentTime;
-    let r; try { r = hands.detectForVideo(video, now); } catch { return; }
+    if (manual || now - lastRun < 40 || !hands || video.readyState < 2 || !video.videoWidth || !video.videoHeight || video.currentTime === stamp) return; const gap = Math.min(300, now - lastRun); lastRun = now; stamp = video.currentTime;
+    let r; try { r = hands.detectForVideo(video, now); } catch { hands = null; tracker?.then(t => { try { t.close(); } catch {} }).catch(() => {}); tracker = null; preload().then(t => { if (!dead) hands = t; }).catch(() => {}); return; } // a failed tracker can't be reused: start a new one
     const vw = video.videoWidth, vh = video.videoHeight, s = Math.max(W / vw, H / vh), X = l => l.x * vw * s + (W - vw * s) / 2, Y = l => H - (l.y * vh * s + (H - vh * s) / 2);
     // Only a palm the person can see counts: on screen and above the story panel. With two, keep the nearest to the last one.
     // The middle of the palm sits between the knuckles and the wrist.
