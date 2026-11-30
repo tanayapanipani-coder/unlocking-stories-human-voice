@@ -1,8 +1,8 @@
 // GPS: fill in lat/lng for all four stops to enable live location, e.g. lat: 33.0, lng: -118.0
 // Until every stop has coordinates the app uses the simulated walk.
 // Stop 1: the word that appears a few seconds after the acorns land on the palm.
-// every: seconds between acorns. hang: seconds one waits at the top before it drops. gravity: metres per second squared.
-export const GIFT = { word: 'kwaar', mean: 'acorn', after: 5, every: 5, hang: .9, gravity: 9.81 };
+// every: seconds between acorns. hang: seconds one waits at the top before it drops. gravity: metres per second squared. speed: 1 is real time, .7 is 30% slower.
+export const GIFT = { word: 'kwaar', mean: 'acorn', after: 5, every: 5, hang: .9, gravity: 9.81, speed: .7 };
 export const ARRIVE_METERS = 25;
 export const STOPS = [
  { word:'Ooxor', home:'Ooxor · OH-khor', mean:'Land', say:'OH-khor', ahead:0, leg:250, lat:null, lng:null, art:'assets/art-ooxor.svg',

@@ -10,7 +10,7 @@ export function preload() {
   return tracker ??= (async () => { const { HandLandmarker } = await import('./vendor/mediapipe/vision_bundle.mjs');
     return HandLandmarker.createFromOptions({ wasmLoaderPath: BASE + 'wasm/vision_wasm_internal.js', wasmBinaryPath: BASE + 'wasm/vision_wasm_internal.wasm' }, { baseOptions: { modelAssetPath: BASE + 'hand_landmarker.task', delegate: 'CPU' }, runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: .4, minHandPresenceConfidence: .4, minTrackingConfidence: .4 }); })().catch(e => { tracker = null; throw e; });
 }
-export async function startHand(canvas, video, { onReady, onPlaced, onSeen, onDrop, onCatch, onMiss, onLow, level, floor, every = 5, hang = .9, gravity = 9.81, palm = .08 }) {
+export async function startHand(canvas, video, { onReady, onPlaced, onSeen, onDrop, onCatch, onMiss, onLow, level, floor, every = 5, hang = .9, gravity = 9.81, speed = 1, palm = .08 }) {
   let [hands, gltf] = await Promise.all([preload(), new GLTFLoader().loadAsync('assets/acorn.glb')]);
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true }); renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(0, 1, 1, 0, -4000, 4000); let W = 1, H = 1;
@@ -51,13 +51,13 @@ export async function startHand(canvas, video, { onReady, onPlaced, onSeen, onDr
       for (const it of held) { it.t += dt; if (it.first) { const h = bounce(Math.min(1, it.t / .42)); it.a.position.set(0, 0, it.slot.z + h * 1.6); it.a.rotation.z = it.turn; } else { const f = 1 - Math.exp(-dt * 9); it.a.position.lerp(it.slot, f); it.a.scale.lerp(new THREE.Vector3(SIZE, SIZE, SIZE), f); it.a.rotation.x *= 1 - f; it.a.rotation.y *= 1 - f; const hop = Math.max(0, .12 * Math.sin(Math.min(1, it.t / .35) * Math.PI)); it.tip.position.z = hop; } it.tip.rotation.set(-.18, wob * 1.2, wob * .5); if (it.sh) it.sh.material.opacity = Math.min(1, it.t / .5); }
       // A new acorn every few seconds while the hand is there and has room for it.
       if (here && held.length + falling.length < SLOTS.length) { wait += real; if (wait >= every) { wait -= every; drop(); } }
-      // Each acorn hangs at the top for a moment, then drops under real gravity. Pixels per metre come from the visitor's own
+      // Each acorn hangs at the top for a moment, then drops under real gravity (speed plays the fall slower or faster than life). Pixels per metre come from the visitor's own
       // palm (about 8 cm across), so the fall looks right at their distance. The path since the last frame is checked, so a fast
       // acorn can't pass through the hand between frames.
       const perMetre = THREE.MathUtils.clamp(size0, 70, 190) / palm;
       for (let i = falling.length - 1; i >= 0; i--) { const it = falling[i], from = it.y; it.age += real; it.tau += real; it.y0 ??= it.y; it.a.scale.setScalar(it.s * Math.min(1, it.age / .22));
         if (it.tau < 0) { it.a.position.set(it.x0, it.y0, 900); it.a.rotation.set(0, 0, it.turn + Math.sin(it.age * 9) * .16); continue; }
-        if (it.g == null) it.g = gravity * perMetre; it.y = it.y0 - .5 * it.g * it.tau * it.tau; it.a.position.set(it.x0, it.y, 900); it.a.rotation.z = it.turn + it.tau * it.spin * 6;
+        if (it.g == null) it.g = gravity * speed * speed * perMetre; it.y = it.y0 - .5 * it.g * it.tau * it.tau; it.a.position.set(it.x0, it.y, 900); it.a.rotation.z = it.turn + it.tau * it.spin * 6;
         const dx = it.x0 - pos.x, reach = size0 * .62 + it.s * .25, lo = pos.y - size0 * .25, hi = pos.y + size0 * .35;
         if (here && vis > .6 && Math.abs(dx) < reach && from >= lo && it.y <= hi && held.length < SLOTS.length) { falling.splice(i, 1); it.mats.forEach(m => { m.opacity = 1; }); it.a.position.y = pos.y + size0 * .1; const sc = it.s / rig.scale.x; scene.remove(it.a); rig.worldToLocal(it.a.position); it.a.position.z = .5; it.a.scale.setScalar(sc); it.turn = it.a.rotation.z; settle(it); if (navigator.userActivation?.hasBeenActive) try { navigator.vibrate?.(25); } catch {} onCatch?.(held.length); continue; }
         // Missed: fade out over the last stretch, still falling.
