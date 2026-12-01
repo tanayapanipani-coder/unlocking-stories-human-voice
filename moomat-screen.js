@@ -1,9 +1,9 @@
 // The Moomat screen on its own: camera, narration, story panel. The picture itself is moomat.js.
-import { STOPS } from './data.js?v=42';
-import { TIMINGS } from './timings.js?v=42';
-import { ICONS } from './shapes.js?v=42';
-import { startMoomat, preload, ENDING } from './moomat.js?v=2';
-const $ = (s, r = document) => r.querySelector(s), app = $('#app'), story = STOPS[3].story, words = story.join(' ').split(/\s+/), times = TIMINGS[3], LENGTH = 55.4, AFTER = 1000, GUIDE = 2000, FILE = 'assets/audio/moomat.m4a?v=42';
+import { STOPS } from './data.js?v=43';
+import { TIMINGS } from './timings.js?v=43';
+import { ICONS } from './shapes.js?v=43';
+import { startMoomat, preload, ENDING } from './moomat.js?v=3';
+const $ = (s, r = document) => r.querySelector(s), app = $('#app'), story = STOPS[3].story, words = story.join(' ').split(/\s+/), times = TIMINGS[3], LENGTH = 55.4, AFTER = 1000, GUIDE = 2000, FILE = 'assets/audio/moomat.m4a?v=43';
 const plain = w => w.replace(/[^\p{L}\p{M}\p{N}.“”‘’"']+/gu, ' ').trim(), back = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
 // Narration: the recording, or a silent clock of the same length if the file is missing.
 let blob, silent = false; const voice = new Audio(); voice.preload = 'auto';
