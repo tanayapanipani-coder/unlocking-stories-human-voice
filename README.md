@@ -38,3 +38,7 @@ Voice scripts are in `tools/` (`n.py` records the stories and ti'at). They need 
 
 ## Stop 4 AR: "Moomat: Water Connects"
 Opens from stop 4 in the app (`waterScene` in `app.js`), and alone as `moomat.html`. `moomat.js` draws the scene (`startMoomat`), `moomat-screen.js` is the camera, narration and story panel, `moomat.css` the look. All nine scenes are a function of the story's current time, and start on cue words found in `timings.js`. The models in `assets/` (`tule`, `marsh`, `heron`, `pelican`, `cockles`) were cut from the Meshy files with `tools/models.py`. Still missing: `soapstone.glb`, `mussel.glb`, `abalone.glb`; shapes made in code stand in until each is added to `assets/` and set to `true` in `MODELS`. The places of the communities are artistic, not a map. Names, goods and the use of the ti'at need a Tongva reviewer. The screen fires `moomat:continue` when Continue is tapped.
+
+## Human narration (branch human-narration)
+The four story recordings in `assets/audio` (ooxor, tiat, aapo, moomat) are the human narrations, with creaky phrase endings and short pitch squeaks smoothed (`tools/human/fix.py`). The word recordings (`word-*.m4a`) are still the synthesized voice.
+Caption timings in `timings.js` were made by lining each recording up with the earlier synthesized one (same text, known word times; `tools/human/align.py`), then snapping every word after punctuation, and every longer pause, to where the speaker's pause ends (`tools/human/snap.py`). If a recording changes, run both again.
