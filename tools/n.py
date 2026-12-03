@@ -43,5 +43,4 @@ for n,m in zip(['ooxor','tiat','aapo','moomat'],re.findall(r"story:\[(.*?)\] \}"
   assert len(words)==len(' '.join(paras).split()) and all(b>=a for a,b in zip(words,words[1:])),n
   a=np.concatenate(buf); save(n,a); TM.append(words); print(n,round(len(a)/SR,1),'s',len(words),'words',round(len(words)/len(a)*SR*60),'wpm',nc,'clause pauses')
 open(APP+'/timings.js','w').write('// Start second of every story word, made with the recordings in assets/audio.\nexport const TIMINGS = '+json.dumps(TM)+';\n')
-a=C.word('tˈiʔˌɑt',C.H,.8)[0]; e=C.env(a); k=np.where(e>.03)[0]; a=a[:(k[-1]+3)*240].copy(); e=C.env(a); N=len(e); lo=int(N*.3); m=(lo+int(np.argmin(e[lo:int(N*.6)])))*240+120; g=np.ones(len(a)); h=840; f=240
-g[m-h:m+h]=0; g[m-h-f:m-h]=np.linspace(1,0,f); g[m+h:m+h+f]=np.linspace(0,1,f); a=a*g; save('word-tiat',np.concatenate([sil(.05),a,sil(.2)])); print('ti’at',round(len(a)/24),'ms',C.show(a)); print('OOV',T.OOV)
+a=C.word('tˈiˌɑt',C.H,.8)[0]; e=C.env(a); k=np.where(e>.03)[0]; a=a[:(k[-1]+3)*240]; save('word-tiat',np.concatenate([sil(.05),a,sil(.2)])); print('ti’at',round(len(a)/24),'ms',C.show(a)); print('OOV',T.OOV)

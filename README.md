@@ -22,7 +22,8 @@ Open the printed https link on a phone on the same Wi-Fi and accept the certific
 | Word | Sounds (IPA) | Source |
 |---|---|---|
 | Ooxor | ˈʔoːxoɾ | 7o:xor/ in the UT Austin hunter-gatherer database (earth/soil); stress assumed |
-| Ti'at | ˈtiʔˌɑt (Tee-aht) | given by the project author |
+| Ti'at | ˈtiː.ɑt (Tee-aht), no stop between the syllables | given by the project author |
+| lineage (English, in the Ooxor story) | ˈlɪn.i.ɪdʒ (LIN-ee-ij) | standard English; the voice had said ˈlaɪn.ɪdʒ |
 | abalone (English, in the stories) | ˌɑbɑlˈOni (aah-bah-low-knee) | given by the project author |
 | Aapo | ˈʔaːpoʔ | 7a:po' / ˈʔa:poʔ in the same database (Harrington 412) |
 | Moomat | ˈmoːmat | from its spelling only; no source found |

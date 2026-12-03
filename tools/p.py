@@ -10,7 +10,7 @@ def fb(t):
   for a,b in (('tʃ','ʧ'),('dʒ','ʤ'),('oʊ','O'),('eɪ','A'),('aɪ','I'),('aʊ','W'),('ɔɪ','Y'),('ɚ','əɹ'),('ɝ','ɜɹ'),('ɐ','ə'),('ː','')): r=r.replace(a,b)
   return r,1
 g=en.G2P(trf=False,british=False,fallback=fb)
-IPA={'Tovaangar':'tovˈɑːŋɑɾ','Gabrielino':'ɡˌɑbɹiəlˈinO','Tongva':'tˈɑŋvə','Kizh':'kˈiʧ','ti’at':'tˈiʔˌɑt','Ti’at':'tˈiʔˌɑt','Chumash':'ʧˈumæʃ','Cahuilla':'kəwˈiə','Serrano':'səɹˈɑnO','Luiseño':'lˌuəsˈAnjO','Mojave':'mOhˈɑvi','Alvitre':'ælvˈitɹA','abalone':'ˌɑbɑlˈOni','Abalone':'ˌɑbɑlˈOni','asphaltum':'æsfˈɔltəm','tule':'tˈuli','tules':'tˈuliz','Cindi':'sˈɪndi','CE':'sˌiˈi','Renick':'ɹˈɛnɪk','soapstone':'sˈOpstˌOn','jewellery':'ʤˈuəlɹi','Eelgrass':'ˈilɡɹˌæs','dogbane':'dˈɔɡbˌAn','San':'sæn','Tovaangar':'tovˈɑːŋɑɾ'}
+IPA={'Tovaangar':'tovˈɑːŋɑɾ','Gabrielino':'ɡˌɑbɹiəlˈinO','Tongva':'tˈɑŋvə','Kizh':'kˈiʧ','ti’at':'tˈiˌɑt','Ti’at':'tˈiˌɑt','Chumash':'ʧˈumæʃ','Cahuilla':'kəwˈiə','Serrano':'səɹˈɑnO','Luiseño':'lˌuəsˈAnjO','Mojave':'mOhˈɑvi','Alvitre':'ælvˈitɹA','abalone':'ˌɑbɑlˈOni','Abalone':'ˌɑbɑlˈOni','asphaltum':'æsfˈɔltəm','tule':'tˈuli','tules':'tˈuliz','Cindi':'sˈɪndi','CE':'sˌiˈi','Renick':'ɹˈɛnɪk','soapstone':'sˈOpstˌOn','jewellery':'ʤˈuəlɹi','Eelgrass':'ˈilɡɹˌæs','dogbane':'dˈɔɡbˌAn','San':'sæn','lineage':'lˈɪniɪʤ','Tovaangar':'tovˈɑːŋɑɾ'}
 def ph(t):
   t=t.replace('’s',"'s")if 0 else t
   t=re.sub(r"\b("+'|'.join(sorted(map(re.escape,IPA),key=len,reverse=True))+r")\b",lambda m:f"[{m[1]}](/{IPA[m[1]]}/)",t.replace(' -a ',' — a ').replace(' - ',' — ')); t=t.replace('’',"'") if 'ti’at' not in t.lower() else re.sub(r"(?<!ti)’",  "'",t)
